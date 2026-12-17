@@ -1,12 +1,31 @@
-# ast-grep skill for Codex and Pi
+# ast-grep Skill
 
 **English** · [简体中文](README.zh-CN.md)
 
-Find calls by their shape, even when arguments span lines or contain other calls. This [single-file skill](skill/SKILL.md) guides Codex and Pi through structural searches and rewrite previews using the [ast-grep CLI](https://ast-grep.github.io/). It ships no wrapper or background service.
+Search code by syntax and preview rewrites with [ast-grep](https://ast-grep.github.io/). Ask your agent to find calls with a specific argument count, match JSX elements, or review an API migration before editing files.
 
-## Example
+This skill follows the [Agent Skills specification](https://agentskills.io/specification) and has been tested across multiple runtimes. Compatibility may vary by agent.
 
-> Find every direct `api.send` call with exactly two arguments in `src/`. Report file names and starting lines. Leave the files unchanged.
+## Install
+
+1. [Install the ast-grep CLI](https://ast-grep.github.io/guide/quick-start.html) and make sure your agent can run `ast-grep`.
+2. Copy or link the [`skills/ast-grep`](skills/ast-grep) directory into your runtime’s skills directory, keeping the folder name `ast-grep`.
+3. Reload skills or start a new session.
+
+For runtimes that scan `~/.agents/skills/`, you can link a local checkout on macOS or Linux.
+
+```sh
+git clone https://github.com/Zeno2019/ast-grep-skill.git
+cd ast-grep-skill
+mkdir -p "$HOME/.agents/skills"
+ln -s "$PWD/skills/ast-grep" "$HOME/.agents/skills/"
+```
+
+Run `git pull --ff-only` in the checkout to update the linked skill. If you previously linked `skill/`, point that link to `skills/ast-grep/`.
+
+## Find a call by its shape
+
+> Find direct calls to `api.send` with exactly two arguments in `src/`. List the files and starting lines.
 
 ```ts
 api.send("ready", build(x, y))
@@ -19,49 +38,22 @@ other.api.send("ready", data)
 // api.send("ready", data)
 ```
 
-The first two calls match. The nested call counts as one argument. The remaining lines have a different argument count, a different receiver, or a comment.
+Only the first two calls match. The nested `build(x, y)` is one argument, and line breaks don’t change the call. The other examples have one argument, use a different receiver, or appear in a comment.
 
-Try the same query in a terminal from your project root.
+Run the same search from your project root.
 
 ```sh
 ast-grep run -l ts -p 'api.send($A, $B)' src/
 ```
 
-For TSX files, run it again with `-l tsx`. The skill also includes Python (`py`) and C# (`cs`) examples. These [built-in languages](https://ast-grep.github.io/reference/languages.html) need no project configuration.
+## Preview a rewrite
 
-## Install
+> Preview renaming `api.send` to `api.publish` in TypeScript. Show the affected files and proposed replacements without writing changes.
 
-Install the [ast-grep CLI](https://ast-grep.github.io/guide/quick-start.html) and check `ast-grep --version`. The examples were tested with 0.51.3.
+Review the matches before applying a rewrite. If multiple declarations share the same name, use a language server to check which one each call refers to.
 
-On macOS or Linux, link the skill into the user directory shared by Codex and Pi. Skip this step if you already have an `ast-grep` skill in another discovery path.
-
-```sh
-git clone https://github.com/Zeno2019/ast-grep-skill.git
-cd ast-grep-skill
-mkdir -p "$HOME/.agents/skills"
-target="$HOME/.agents/skills/ast-grep"
-if [ -e "$target" ] || [ -L "$target" ]; then
-  printf 'Already exists, left unchanged: %s\n' "$target"
-else
-  ln -s "$PWD/skill" "$target"
-fi
-```
-
-Keep the checkout in place. To update, run `git pull --ff-only` from that checkout. For a manual installation, copy [skill/SKILL.md](skill/SKILL.md) to `~/.agents/skills/ast-grep/SKILL.md` instead.
-
-## Use it
-
-Start a new session, or run `/reload` in Pi. Agents can select the skill automatically. To request it explicitly, use one of these prompts.
-
-| Agent | Prompt |
-| --- | --- |
-| Codex | `$ast-grep Find self-closing Button elements in src/.` |
-| Pi | `/skill:ast-grep Find calls to Debug.Log with one argument in Assets/.` |
-
-For a migration, ask for a preview first. For example, “Preview renaming `api.send` to `api.publish` in TypeScript. Show affected files and replacements without writing changes.” Review the matches before applying edits. Use a language server when you need to confirm which declaration a name refers to.
+See [SKILL.md](skills/ast-grep/SKILL.md) for more patterns and the [ast-grep language reference](https://ast-grep.github.io/reference/languages.html) for available parsers.
 
 ## Credits and license
 
-Inspired by [code-yeongyu/ast-grep-skill](https://github.com/code-yeongyu/ast-grep-skill). This independent skill uses the native CLI directly.
-
-[MIT](LICENSE) © 2026 Zeno2019
+Inspired by [code-yeongyu/ast-grep-skill](https://github.com/code-yeongyu/ast-grep-skill). Licensed under [MIT](LICENSE).
