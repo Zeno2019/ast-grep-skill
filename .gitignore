@@ -1,0 +1,63 @@
+# macOS
+.DS_Store
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+log/
+sessions/
+session/
+*.log
+*.session
+*.session.*
+*.pid
+*.sock
+
+# Backups
+backups/
+backup/
+*.bak
+*.bak-*
+*.backup
+*.old
+*.orig
+
+# Temp / cache
+tmp/
+temp/
+.cache/
+*.tmp
+*.temp
+
+# Agent / tool runtime state
+.omo/
+.codegraph/
+.opencode/
+.claude/
+.codex/
+.agents/
+.pi/
+.firecrawl/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Dependencies / build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Python caches
+__pycache__/
+*.py[cod]
